@@ -30,7 +30,9 @@ public class MainActivity extends AppCompatActivity {
 
         FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
             if (task.isSuccessful()) {
-                Log.d("HofraFCM", "FCM token: " + task.getResult());
+                String token = task.getResult();
+                Log.d("HofraFCM", "FCM token: " + token);
+                HofraMessagingService.saveToken(token);
             } else {
                 Log.w("HofraFCM", "Could not get FCM token", task.getException());
             }

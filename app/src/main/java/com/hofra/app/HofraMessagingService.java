@@ -11,8 +11,13 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
 
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class HofraMessagingService extends FirebaseMessagingService {
 
@@ -28,10 +33,23 @@ public class HofraMessagingService extends FirebaseMessagingService {
         }
     }
 
+    // Saves the phone's token so the backend knows where to send notifications.
+    // For now there is a single owner document: users/owner
+    public static void saveToken(String token) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("fcmToken", token);
+        FirebaseFirestore.getInstance()
+                .collection("users")
+                .document("owner")
+                .set(data, SetOptions.merge())
+                .addOnSuccessListener(unused -> Log.d(TAG, "Token saved to Firestore"))
+                .addOnFailureListener(e -> Log.w(TAG, "Could not save token", e));
+    }
+
     @Override
     public void onNewToken(@NonNull String token) {
         Log.d(TAG, "New FCM token: " + token);
-        // TODO (SCRUM-30): send this token to the backend
+        saveToken(token);
     }
 
     @Override

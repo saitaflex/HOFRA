@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">Hofra</string>
+    <string name="nearby_button">Nearby potholes</string>
+    <string name="nearby_screen_title">Nearby potholes (5 km)</string>
+    <string name="nearby_empty">No potholes reported within 5 km</string>
+    <string name="nearby_retry">Retry</string>
+    <string name="nearby_error_permission">Location permission is required to find potholes near you.</string>
+    <string name="nearby_error_location">Could not get your current location. Make sure GPS/location is turned on.</string>
+    <string name="nearby_error_service">Could not load nearby potholes. Please try again.</string>
+    <string name="nearby_error_service_detail">Could not load nearby potholes: %1$s</string>
+    <string name="nearby_ticket_id_format">Ticket #%1$s</string>
 </resources>

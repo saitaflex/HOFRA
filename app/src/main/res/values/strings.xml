@@ -1,3 +1,27 @@
 <resources>
     <string name="app_name">Hofra</string>
+    <string name="home_tagline">Snap it. Approve it. Fix it. Split it.</string>
+    <string name="home_report_button">Report a pothole</string>
+
+    <!-- US-01 Report a pothole -->
+    <string name="report_title">Report a pothole</string>
+    <string name="report_subtitle">Take a photo. Your location is added automatically.</string>
+    <string name="report_take_photo">Take a photo</string>
+    <string name="report_photo_preview">Photo of the pothole</string>
+    <string name="report_note_hint">Note (optional)</string>
+    <string name="report_submit">Send report</string>
+    <string name="report_photo_cancelled">No photo taken.</string>
+    <string name="report_photo_error">Could not open the camera.</string>
+    <string name="report_location_wait_photo">Location will be added after the photo.</string>
+    <string name="report_location_searching">Finding your location…</string>
+    <string name="report_location_found">Location: %1$s (±%2$d m)</string>
+    <string name="report_location_weak">GPS is weak. Move to an open area for a better position.</string>
+    <string name="report_location_unavailable">Location unavailable. Turn on GPS and take the photo again.</string>
+    <string name="report_location_denied">Location permission is needed to report a pothole.</string>
+    <string name="report_save_error">Could not save the report on the phone.</string>
+    <string name="report_sending">Sending your report…</string>
+    <string name="report_queued_offline">No internet: your report is saved and will be sent automatically.</string>
+    <string name="report_sent_new">Report sent. A new ticket was created and the owner is notified.</string>
+    <string name="report_sent_joined">Report sent. It joined an existing ticket for this pothole.</string>
+    <string name="report_retry_later">Could not send yet. Your report is saved and will be retried automatically.</string>
 </resources>

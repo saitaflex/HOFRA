@@ -2,4 +2,8 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- HOFRA brand -->
+    <color name="hofra_red">#FFD4161D</color>
+    <color name="hofra_cream">#FFFBF0E3</color>
+    <color name="hofra_ink">#FF0F0F0F</color>
 </resources>

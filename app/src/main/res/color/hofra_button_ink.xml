@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark button that turns grey when disabled (e.g. "Send report" before photo + GPS). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="#FFBDB5AC" android:state_enabled="false" />
+    <item android:color="@color/hofra_ink" />
+</selector>

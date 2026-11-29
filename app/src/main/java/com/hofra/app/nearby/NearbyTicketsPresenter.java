@@ -83,7 +83,9 @@ public class NearbyTicketsPresenter {
                                 id,
                                 status,
                                 DistanceFormatter.format(ticket.distanceMeters),
-                                ticket.distanceMeters));
+                                ticket.distanceMeters,
+                                ticket.latitude,
+                                ticket.longitude));
                     }
                     if (items.isEmpty()) {
                         view.render(NearbyTicketsUiState.empty());

@@ -95,4 +95,19 @@ public class NearbyTicketsPresenterTest {
         assertEquals(NearbyTicketsUiState.Status.ERROR, view.latest().status);
         assertEquals(NearbyTicketsUiState.ErrorType.LOCATION_UNAVAILABLE, view.latest().errorType);
     }
+
+    @Test
+    public void loadSuccessPopulatesTicketCoordinates() {
+        NearbyTicketsGateway fakeGateway = (lat, lng, cb) -> cb.onSuccess(Collections.singletonList(
+                new NearbyTicket("t-pin", 36.8142, 10.1899, "APPROVED", 850.0)
+        ));
+        RecordingView view = new RecordingView();
+        NearbyTicketsPresenter presenter = new NearbyTicketsPresenter(fakeGateway, view);
+
+        presenter.loadForLocation(36.8065, 10.1815);
+
+        NearbyTicketsUiState.Item item = view.latest().items.get(0);
+        assertEquals(36.8142, item.latitude, 1e-6);
+        assertEquals(10.1899, item.longitude, 1e-6);
+    }
 }

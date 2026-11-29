@@ -2,6 +2,7 @@ package com.hofra.app.nearby;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.View;
@@ -65,6 +66,8 @@ public class NearbyTicketsActivity extends AppCompatActivity implements NearbyTi
         presenter = new NearbyTicketsPresenter(new FirestoreNearbyTicketsGateway(), this);
 
         retryButton.setOnClickListener(v -> startNearbyLoad());
+        findViewById(R.id.nearby_view_map_button).setOnClickListener(
+                v -> startActivity(new Intent(this, NearbyMapActivity.class)));
         startNearbyLoad();
     }
 

@@ -28,12 +28,26 @@ public final class NearbyTicketsUiState {
         public final String status;
         public final String formattedDistance;
         public final double distanceMeters;
+        public final double latitude;
+        public final double longitude;
 
         public Item(String id, String status, String formattedDistance, double distanceMeters) {
+            this(id, status, formattedDistance, distanceMeters, 0.0, 0.0);
+        }
+
+        public Item(
+                String id,
+                String status,
+                String formattedDistance,
+                double distanceMeters,
+                double latitude,
+                double longitude) {
             this.id = id;
             this.status = status;
             this.formattedDistance = formattedDistance;
             this.distanceMeters = distanceMeters;
+            this.latitude = latitude;
+            this.longitude = longitude;
         }
     }
 

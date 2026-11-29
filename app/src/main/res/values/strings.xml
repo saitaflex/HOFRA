@@ -9,4 +9,15 @@
     <string name="nearby_error_service">Could not load nearby potholes. Please try again.</string>
     <string name="nearby_error_service_detail">Could not load nearby potholes: %1$s</string>
     <string name="nearby_ticket_id_format">Ticket #%1$s</string>
+    <string name="nearby_view_map">View on map</string>
+    <string name="map_screen_title">Nearby potholes map</string>
+    <string name="map_refresh">Refresh</string>
+    <string name="map_error_missing_api_key">Google Maps API key is missing. Add MAPS_API_KEY=... to local.properties and rebuild.</string>
+    <string name="map_marker_snippet_format">%1$s • %2$s</string>
+    <string name="status_pending">Pending</string>
+    <string name="status_approved">Approved</string>
+    <string name="status_rejected">Rejected</string>
+    <string name="status_in_repair">In Repair</string>
+    <string name="status_fixed">Fixed</string>
+    <string name="status_unknown">Unknown</string>
 </resources>

@@ -1,0 +1,1 @@
+SCRUM-32 verified: FCM token generated and saved to Firestore.

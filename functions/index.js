@@ -27,8 +27,8 @@ const FLOUCI_APP_SECRET = defineSecret("FLOUCI_APP_SECRET");
 const KONNECT_API_KEY = defineSecret("KONNECT_API_KEY");
 const KONNECT_WALLET_ID = defineSecret("KONNECT_WALLET_ID");
 
-const WEBHOOK_URL = "https://europe-west1-hofra-7063d.cloudfunctions.net/paymentWebhook";
-const RETURN_URL = "https://hofra-7063d.web.app/payment-done.html";
+const WEBHOOK_URL = "https://europe-west1-hofra-85d9f.cloudfunctions.net/paymentWebhook";
+const RETURN_URL = "https://hofra-85d9f.web.app/payment-done.html";
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 function receiptNumber() {

@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.TextView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -17,6 +18,7 @@ import com.hofra.app.core.Fs;
 import com.hofra.app.core.Role;
 import com.hofra.app.core.Session;
 import com.hofra.app.core.UserProfile;
+import com.hofra.app.core.Validators;
 import com.hofra.app.core.ui.BaseActivity;
 import com.hofra.app.core.ui.Reveal;
 import com.hofra.app.map.MapActivity;
@@ -41,7 +43,9 @@ public class HomeActivity extends BaseActivity {
         if (!requireSession()) return;
         setContentView(R.layout.activity_home);
         UserProfile me = Session.profile();
-        ((TextView) findViewById(R.id.hello_text)).setText(getString(R.string.home_hello, me.name));
+        TextView hello = findViewById(R.id.hello_text);
+        hello.setText(getString(R.string.home_hello, me.name));
+        hello.setOnClickListener(v -> editName(hello));
         ((TextView) findViewById(R.id.role_text)).setText(roleLabel(me.role));
         tiles = findViewById(R.id.tiles);
         notifBadge = findViewById(R.id.notif_badge);
@@ -145,10 +149,38 @@ public class HomeActivity extends BaseActivity {
         new MaterialAlertDialogBuilder(this).setMessage(R.string.logout_confirm)
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.logout, (d, w) -> {
+                    if (notifListener != null) notifListener.remove();   // stop listening before the token goes
                     Session.signOut();
                     Intent i = new Intent(this, MainActivity.class);
                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(i);
                 }).show();
+    }
+
+    /** Tap "Hi <name>" to change the display name (shown to owners, workers and in the chat). */
+    private void editName(TextView hello) {
+        EditText input = new EditText(this);
+        input.setText(Session.profile().name);
+        input.setSingleLine(true);
+        input.selectAll();                     // typing replaces the old name
+        input.requestFocus();
+        int pad = Math.round(20 * getResources().getDisplayMetrics().density);
+        android.widget.FrameLayout box = new android.widget.FrameLayout(this);
+        box.setPadding(pad, pad / 2, pad, 0);
+        box.addView(input);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.edit_name)
+                .setView(box)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.save, (d, w) -> {
+                    String name = Validators.cleanText(input.getText().toString(), 60);
+                    if (!Validators.isValidName(name)) { toast(R.string.err_name); return; }
+                    FirebaseFirestore.getInstance().collection(Fs.USERS).document(Session.uid())
+                            .update(Fs.NAME, name)
+                            .addOnSuccessListener(x -> Session.load().addOnSuccessListener(p ->
+                                    hello.setText(getString(R.string.home_hello, p.name))))
+                            .addOnFailureListener(e -> toast(R.string.action_failed));
+                })
+                .show();
     }
 }

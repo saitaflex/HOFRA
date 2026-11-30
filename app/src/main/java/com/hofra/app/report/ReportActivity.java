@@ -63,7 +63,13 @@ public class ReportActivity extends AppCompatActivity {
     private FusedLocationProviderClient fused;
     private CancellationTokenSource locationCancel;
     private PotholeVerdict verdict;            // on-device AI result for the current photo
-    private final ExecutorService ai = Executors.newSingleThreadExecutor();
+    private final ExecutorService ai = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(() -> {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+            r.run();
+        }, "hofra-ai");
+        return t;
+    });
 
     private final ActivityResultLauncher<Uri> takePicture =
             registerForActivityResult(new ActivityResultContracts.TakePicture(), ok -> {
@@ -100,6 +106,7 @@ public class ReportActivity extends AppCompatActivity {
         aiText = findViewById(R.id.ai_text);
         com.hofra.app.core.ui.Reveal.enter(this, findViewById(R.id.report_root));
         fused = LocationServices.getFusedLocationProviderClient(this);
+        PotholeDetector.warmUp(this);   // load the AI model while the user frames the photo
 
         findViewById(R.id.take_photo_button).setOnClickListener(v -> takePhoto());
         submitButton.setOnClickListener(v -> submit());

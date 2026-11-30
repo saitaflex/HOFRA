@@ -27,6 +27,10 @@ android {
         buildConfig = true
     }
 
+    androidResources {
+        noCompress += "onnx"   // the AI model is read straight from the APK
+    }
+
     signingConfigs {
         // Release key lives OUTSIDE the repo; path and passwords come from ~/.gradle/gradle.properties
         // (HOFRA_STORE_FILE, HOFRA_STORE_PASSWORD, HOFRA_KEY_ALIAS, HOFRA_KEY_PASSWORD).

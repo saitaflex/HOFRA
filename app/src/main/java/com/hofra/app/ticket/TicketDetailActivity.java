@@ -278,6 +278,7 @@ public class TicketDetailActivity extends BaseActivity {
         toast(R.string.ai_checking);
         File f = repairFile;
         io.execute(() -> {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
             try {
                 PotholeVerdict v = PotholeDetector.get(this).analyse(f.getAbsolutePath());
                 byte[] jpeg = ImageCompressor.compress(f.getAbsolutePath());

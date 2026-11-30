@@ -10,9 +10,11 @@ import android.graphics.Matrix;
 import androidx.annotation.WorkerThread;
 import androidx.exifinterface.media.ExifInterface;
 
-import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.FloatBuffer;
 import java.util.Collections;
 
@@ -36,14 +38,34 @@ public final class PotholeDetector implements AutoCloseable {
 
     private PotholeDetector(Context c) throws IOException, OrtException {
         env = OrtEnvironment.getEnvironment();
-        byte[] model;
-        try (InputStream in = c.getAssets().open(MODEL); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+        OrtSession.SessionOptions opts = new OrtSession.SessionOptions();
+        opts.setIntraOpNumThreads(2);   // leave CPU for the UI thread on small phones
+        session = env.createSession(modelFile(c).getAbsolutePath(), opts);
+    }
+
+    /** Copies the model out of the APK once, so ONNX Runtime maps it from disk instead of a 13 MB array. */
+    private static File modelFile(Context c) throws IOException {
+        File f = new File(c.getFilesDir(), MODEL);
+        long expected;
+        try (InputStream in = c.getAssets().open(MODEL)) { expected = in.available(); }
+        if (f.exists() && f.length() == expected) return f;
+        File tmp = new File(c.getFilesDir(), MODEL + ".tmp");
+        try (InputStream in = c.getAssets().open(MODEL); OutputStream out = new FileOutputStream(tmp)) {
             byte[] buf = new byte[1 << 16];
             int r;
             while ((r = in.read(buf)) != -1) out.write(buf, 0, r);
-            model = out.toByteArray();
         }
-        session = env.createSession(model, new OrtSession.SessionOptions());
+        if (!tmp.renameTo(f)) throw new IOException("Cannot install AI model");
+        return f;
+    }
+
+    /** Loads the model in the background so the first photo check is fast. Safe to call many times. */
+    public static void warmUp(Context c) {
+        Thread t = new Thread(() -> {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+            try { get(c); } catch (Exception ignored) { /* reported when the check really runs */ }
+        }, "hofra-ai-warmup");
+        t.start();
     }
 
     public static PotholeDetector get(Context c) throws IOException, OrtException {

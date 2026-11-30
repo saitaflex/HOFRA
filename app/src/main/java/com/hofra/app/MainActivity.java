@@ -7,6 +7,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
@@ -36,26 +37,13 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.sign_up_button).setOnClickListener(v ->
                 Reveal.start(this, new Intent(this, SignUpActivity.class), v));
 
+        hero.post(() -> Reveal.show(hero));   // logo appears at once, also while the profile loads
         if (Session.user() == null) {
-            hero.post(() -> Reveal.show(hero));
             actions.setVisibility(View.VISIBLE);
             return;
         }
         actions.setVisibility(View.INVISIBLE);
-        Session.load().addOnCompleteListener(this, t -> {
-            if (t.isSuccessful()) {
-                askNotificationPermission();
-                registerPushToken();
-                ReportUploadWorker.schedule(this); // send reports saved while offline
-                startActivity(new Intent(this, HomeActivity.class));
-                overridePendingTransition(0, 0);
-                finish();
-            } else {
-                Session.signOut();
-                Reveal.show(hero);
-                actions.setVisibility(View.VISIBLE);
-            }
-        });
+        loadProfileAndGoHome();
     }
 
     private void askNotificationPermission() {
@@ -70,6 +58,32 @@ public class MainActivity extends AppCompatActivity {
         FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
             if (task.isSuccessful()) HofraMessagingService.saveToken(task.getResult());
             else Log.w("HofraFCM", "Could not get FCM token", task.getException());
+        });
+    }
+
+    /** Signed in: load the profile, then Home. Offline: retry (never log the user out for a bad connection). */
+    private void loadProfileAndGoHome() {
+        Session.load().addOnCompleteListener(this, t -> {
+            if (t.isSuccessful()) {
+                askNotificationPermission();
+                registerPushToken();
+                ReportUploadWorker.schedule(this); // send reports saved while offline
+                startActivity(new Intent(this, HomeActivity.class));
+                overridePendingTransition(0, 0);
+                finish();
+                return;
+            }
+            Exception e = t.getException();
+            Throwable cause = e != null && e.getCause() != null ? e.getCause() : e;
+            if (cause instanceof SecurityException || cause instanceof IllegalStateException) {
+                // Suspended account or no profile: back to the welcome screen.
+                Session.signOut();
+                if (cause instanceof SecurityException) Toast.makeText(this, R.string.auth_suspended, Toast.LENGTH_LONG).show();
+                findViewById(R.id.actions).setVisibility(View.VISIBLE);
+            } else {
+                Toast.makeText(this, R.string.offline_retrying, Toast.LENGTH_SHORT).show();
+                findViewById(R.id.hero).postDelayed(this::loadProfileAndGoHome, 4000);
+            }
         });
     }
 }

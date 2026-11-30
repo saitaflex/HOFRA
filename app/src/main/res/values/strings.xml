@@ -197,4 +197,7 @@
     <string name="logo_desc">HOFRA, snap it, approve it, fix it, split it</string>
     <string name="you_are_here">You are here</string>
     <string name="map_count">%1$d open pothole(s) on the map</string>
+    <string name="edit_name">Your name</string>
+    <string name="save">Save</string>
+    <string name="offline_retrying">No connection. Retrying…</string>
 </resources>

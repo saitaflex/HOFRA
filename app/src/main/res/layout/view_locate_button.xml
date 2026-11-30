@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/locate_button" android:layout_width="wrap_content" android:layout_height="64dp"
+    android:layout_gravity="bottom|end" android:layout_margin="20dp" android:background="@drawable/bg_locate"
+    android:clickable="true" android:focusable="true" android:contentDescription="@string/locate_potholes"
+    android:elevation="8dp" android:gravity="center_vertical" android:paddingStart="10dp" android:paddingEnd="20dp">
+    <ImageView android:layout_width="38dp" android:layout_height="46dp" android:src="@drawable/hofra_pin"
+        android:importantForAccessibility="no" android:scaleType="fitCenter" />
+    <TextView android:id="@+id/locate_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginStart="8dp" android:text="@string/locate_potholes" android:textColor="@color/hofra_ink"
+        android:textSize="16sp" android:textStyle="bold" />
+</LinearLayout>

@@ -4,6 +4,10 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.widget.TextView;
 
@@ -41,6 +45,9 @@ public class MapActivity extends BaseActivity {
     private MapView map;
     private int mode;
     private ListenerRegistration listener;
+    private Drawable pinIcon;
+    private Marker meMarker;
+    private boolean countShown;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -55,7 +62,17 @@ public class MapActivity extends BaseActivity {
         map.setMultiTouchControls(true);
         map.getController().setZoom(13.0);
         map.getController().setCenter(TUNIS);
+        pinIcon = scaledPin(34, 42);
+        ((TextView) findViewById(R.id.locate_label)).setText(R.string.locate_me);
+        findViewById(R.id.locate_button).setOnClickListener(v -> centerOnMe());
         centerOnMe();
+    }
+
+    /** The HOFRA logo pin, sized in dp, used as the pothole marker. */
+    private Drawable scaledPin(int wDp, int hDp) {
+        float d = getResources().getDisplayMetrics().density;
+        Bitmap src = BitmapFactory.decodeResource(getResources(), R.drawable.hofra_pin);
+        return new BitmapDrawable(getResources(), Bitmap.createScaledBitmap(src, (int) (wDp * d), (int) (hDp * d), true));
     }
 
     @SuppressLint("MissingPermission")
@@ -63,7 +80,16 @@ public class MapActivity extends BaseActivity {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
                 != PackageManager.PERMISSION_GRANTED) return;
         LocationServices.getFusedLocationProviderClient(this).getLastLocation().addOnSuccessListener(this, loc -> {
-            if (loc != null) map.getController().animateTo(new GeoPoint(loc.getLatitude(), loc.getLongitude()), 15.0, 600L);
+            if (loc == null) return;
+            GeoPoint here = new GeoPoint(loc.getLatitude(), loc.getLongitude());
+            if (meMarker == null) {
+                meMarker = new Marker(map);
+                meMarker.setTitle(getString(R.string.you_are_here));
+                meMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
+            }
+            meMarker.setPosition(here);
+            if (!map.getOverlays().contains(meMarker)) map.getOverlays().add(meMarker);
+            map.getController().animateTo(here, 16.0, 600L);
         });
     }
 
@@ -77,12 +103,16 @@ public class MapActivity extends BaseActivity {
         listener = q.addSnapshotListener(this, (snap, e) -> {
             if (snap == null) return;
             map.getOverlays().clear();
+            if (meMarker != null) map.getOverlays().add(meMarker);
+            int[] count = {0};
             snap.forEach(d -> {
                 Ticket t = Ticket.from(d);
                 if (!visible(t)) return;
                 Marker m = new Marker(map);
                 m.setPosition(new GeoPoint(t.latitude, t.longitude));
                 m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+                m.setIcon(pinIcon);
+                count[0]++;
                 m.setTitle(getString(com.hofra.app.ticket.StatusUi.label(t.status)));
                 m.setSnippet(getString(R.string.ticket_title, t.reportCount));
                 m.setOnMarkerClickListener((mk, mv) -> {
@@ -92,6 +122,7 @@ public class MapActivity extends BaseActivity {
                 map.getOverlays().add(m);
             });
             map.invalidate();
+            if (!countShown) { countShown = true; toast(getString(R.string.map_count, count[0])); }
         });
     }
 

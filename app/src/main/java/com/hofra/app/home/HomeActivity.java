@@ -47,6 +47,9 @@ public class HomeActivity extends BaseActivity {
         notifBadge = findViewById(R.id.notif_badge);
         findViewById(R.id.notif_button).setOnClickListener(v -> open(NotificationsActivity.class, v));
         findViewById(R.id.logout_button).setOnClickListener(v -> confirmLogout());
+        // HOFRA pin button: the potholes map (workers get their repair map).
+        findViewById(R.id.locate_button).setOnClickListener(v ->
+                map(me.role == Role.WORKER ? MapActivity.MODE_WORKER : MapActivity.MODE_CITIZEN, v));
 
         switch (me.role) {
             case CITIZEN:

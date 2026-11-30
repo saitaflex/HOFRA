@@ -3,7 +3,10 @@
     android:background="@color/hofra_cream" android:fitsSystemWindows="true" android:orientation="vertical">
     <TextView android:id="@+id/title_text" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:padding="20dp" android:textAppearance="@style/Hofra.Title" />
-    <org.osmdroid.views.MapView android:id="@+id/map" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <org.osmdroid.views.MapView android:id="@+id/map" android:layout_width="match_parent" android:layout_height="match_parent" />
+        <include layout="@layout/view_locate_button" />
+    </FrameLayout>
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="6dp"
         android:gravity="center" android:text="@string/osm_attribution" android:textColor="@color/hofra_muted" android:textSize="11sp" />
 </LinearLayout>

@@ -1,0 +1,140 @@
+rules_version = '2';
+
+// HOFRA security rules. Deploy with:  firebase deploy --only firestore:rules
+// Principle: every user can read what the app shows, but can only write what their use cases allow.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function active() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && me().suspended != true; }
+    function role(r) { return active() && me().role == r; }
+    function onlyChanges(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function sandboxPayments() {
+      return get(/databases/$(database)/documents/config/app).data.paymentsSandbox == true;
+    }
+
+    // App configuration (paymentsSandbox). Read by everyone signed in, written only from the console.
+    match /config/{doc} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // ---------- users ----------
+    match /users/{uid} {
+      allow read: if signedIn();
+      // Sign-up: own document only, never ADMIN, never pre-suspended.
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role in ['CITIZEN', 'OWNER', 'WORKER']
+        && request.resource.data.suspended == false
+        && request.resource.data.phone == request.auth.token.phone_number;
+      // Self-service: name, push token, worker's owner link. Admin: suspend / restore.
+      allow update: if (request.auth.uid == uid && active()
+                        && onlyChanges(['name', 'fcmToken', 'ownerId', 'language']))
+                    || (role('ADMIN') && onlyChanges(['suspended']));
+      allow delete: if false;
+    }
+
+    // ---------- tickets ----------
+    match /tickets/{id} {
+      allow read: if active();
+      // A citizen creates a ticket through a report (status PENDING, they are the only reporter).
+      allow create: if role('CITIZEN')
+        && request.resource.data.status == 'PENDING'
+        && request.resource.data.reporterIds == [request.auth.uid];
+      allow update: if active() && (
+        // Another citizen joins an open ticket (duplicate within 20 m): adds only themselves.
+        (role('CITIZEN') && onlyChanges(['reportCount', 'reporterIds', 'lastReportAt'])
+          && request.resource.data.reporterIds.toSet().difference(resource.data.reporterIds.toSet()).hasOnly([request.auth.uid])
+          && resource.data.status in ['PENDING', 'APPROVED', 'IN_REPAIR'])
+        // The ticket's owner: approve / reject / set cost / close.
+        || (role('OWNER') && resource.data.ownerId == request.auth.uid
+            && onlyChanges(['status', 'rejectReason', 'cost', 'fundedAmount', 'updatedAt'])
+            && request.resource.data.status in ['PENDING', 'APPROVED', 'REJECTED', 'IN_REPAIR', 'FIXED']
+            && (request.resource.data.status != 'FIXED' || resource.data.repairConfirmed == true))
+        // A construction worker of that owner: start the repair, then send the AI-checked photo.
+        || (role('WORKER') && me().ownerId == resource.data.ownerId
+            && onlyChanges(['status', 'workerId', 'repairPhotoId', 'repairConfirmed', 'flagged', 'updatedAt'])
+            && (resource.data.workerId == null || resource.data.workerId == request.auth.uid))
+        // Funding grows when a share is paid (sandbox payments or owner-confirmed cash).
+        || (onlyChanges(['fundedAmount'])
+            && request.resource.data.fundedAmount > resource.data.fundedAmount
+            && request.resource.data.fundedAmount <= resource.data.cost + 0.001)
+        // Administrator moderation.
+        || (role('ADMIN') && onlyChanges(['status', 'rejectReason', 'flagged', 'repairConfirmed']))
+      );
+      allow delete: if false;
+
+      // Problem chat: participants only.
+      match /messages/{msgId} {
+        function participant() {
+          let t = get(/databases/$(database)/documents/tickets/$(id)).data;
+          return request.auth.uid in t.reporterIds || request.auth.uid == t.ownerId
+                 || request.auth.uid == t.get('workerId', '') || role('ADMIN');
+        }
+        allow read: if active() && participant();
+        allow create: if active() && participant()
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.text is string && request.resource.data.text.size() <= 500
+          && request.resource.data.flagged == false;
+        allow update: if active() && participant() && onlyChanges(['flagged']) && request.resource.data.flagged == true;
+        allow delete: if role('ADMIN');
+      }
+    }
+
+    // ---------- reports & photos ----------
+    match /reports/{id} {
+      allow read: if active();
+      allow create: if role('CITIZEN') && request.resource.data.citizenId == request.auth.uid;
+      allow update, delete: if false;
+    }
+    match /photos/{id} {
+      allow read: if active();
+      allow create: if active() && request.resource.data.data is bytes && request.resource.data.data.size() < 1000000;
+      allow update, delete: if false;
+    }
+
+    // ---------- shares & payments ----------
+    match /shares/{id} {
+      allow read: if active() && (resource.data.citizenId == request.auth.uid
+                                  || resource.data.ownerId == request.auth.uid || role('ADMIN'));
+      // Created by the ticket owner when they set the cost.
+      allow create: if role('OWNER') && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.status == 'UNPAID' && request.resource.data.amount > 0;
+      allow update: if active() && (
+        // Citizen declares cash / in person.
+        (resource.data.citizenId == request.auth.uid && resource.data.status == 'UNPAID'
+          && request.resource.data.status == 'PENDING_CONFIRMATION'
+          && request.resource.data.method in ['CASH', 'IN_PERSON']
+          && onlyChanges(['status', 'method', 'updatedAt']))
+        // Citizen pays online in TEST MODE only (production: only the payment server marks PAID).
+        || (sandboxPayments() && resource.data.citizenId == request.auth.uid && resource.data.status == 'UNPAID'
+          && request.resource.data.status == 'PAID' && request.resource.data.sandbox == true
+          && onlyChanges(['status', 'method', 'receiptNumber', 'sandbox', 'paidAt']))
+        // Owner confirms a cash / in-person payment.
+        || (resource.data.ownerId == request.auth.uid && resource.data.status == 'PENDING_CONFIRMATION'
+          && request.resource.data.status == 'PAID'
+          && onlyChanges(['status', 'method', 'receiptNumber', 'sandbox', 'paidAt']))
+      );
+      allow delete: if false;
+    }
+    match /payments/{id} {
+      allow read: if active() && (resource.data.citizenId == request.auth.uid || role('OWNER') || role('ADMIN'));
+      allow create: if active() && request.resource.data.confirmedBy == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // ---------- notifications & moderation log ----------
+    match /notifications/{id} {
+      allow read: if active() && resource.data.userId == request.auth.uid;
+      allow create: if active() && request.resource.data.message is string && request.resource.data.message.size() <= 300;
+      allow update: if active() && resource.data.userId == request.auth.uid && onlyChanges(['read']);
+      allow delete: if false;
+    }
+    match /moderationActions/{id} {
+      allow read: if role('ADMIN');
+      allow create: if role('ADMIN') && request.resource.data.adminId == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}

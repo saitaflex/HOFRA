@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/hofra_cream" android:fitsSystemWindows="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/auth_create_account" android:textAppearance="@style/Hofra.Title" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="12dp"
+            android:text="@string/auth_sign_up_sub" android:textColor="@color/hofra_ink" />
+        <com.google.android.material.textfield.TextInputLayout style="@style/Hofra.Field"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/auth_name" >
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/name_input"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="textPersonName|textCapWords" android:importantForAutofill="no" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.textfield.TextInputLayout style="@style/Hofra.Field"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/auth_phone" >
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/phone_input"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="phone" android:importantForAutofill="no" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.textfield.TextInputLayout style="@style/Hofra.Field"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/auth_password" app:endIconMode="password_toggle">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/password_input"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="textPassword" android:importantForAutofill="no" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.textfield.TextInputLayout style="@style/Hofra.Field"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/auth_confirm" >
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/confirm_input"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="textPassword" android:importantForAutofill="no" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+            android:text="@string/auth_i_am" android:textStyle="bold" android:textColor="@color/hofra_ink" />
+        <RadioGroup android:id="@+id/role_group" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:checkedButton="@+id/role_citizen">
+            <RadioButton android:id="@+id/role_citizen" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/role_citizen_long" />
+            <RadioButton android:id="@+id/role_owner" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/role_owner_long" />
+            <RadioButton android:id="@+id/role_worker" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/role_worker_long" />
+        </RadioGroup>
+        <com.google.android.material.button.MaterialButton android:id="@+id/send_code_button" style="@style/Hofra.Button"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/auth_send_code" />
+        <LinearLayout android:id="@+id/code_panel" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:visibility="gone">
+        <com.google.android.material.textfield.TextInputLayout style="@style/Hofra.Field"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/auth_code" app:counterEnabled="true" app:counterMaxLength="6">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/code_input"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="number" android:importantForAutofill="no" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/verify_button" style="@style/Hofra.Button"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/auth_verify" />
+        </LinearLayout>
+        <ProgressBar android:id="@+id/progress" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal" android:layout_marginTop="12dp" android:visibility="gone" />
+        <TextView android:id="@+id/status_text" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:textColor="@color/hofra_ink" />
+        <TextView android:id="@+id/to_login" android:layout_width="wrap_content" android:layout_height="48dp"
+            android:layout_gravity="center_horizontal" android:gravity="center" android:text="@string/auth_have_account"
+            android:textColor="@color/hofra_red" android:textStyle="bold" />
+    </LinearLayout>
+</ScrollView>

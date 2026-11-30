@@ -1,7 +1,3 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- HOFRA uses its cream/red brand colours in both modes, so keep the light theme at night. -->
-    <style name="Base.Theme.Hofra" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/hofra_red</item>
-        <item name="android:windowLightStatusBar">true</item>
-    </style>
+<resources>
+    <!-- Same brand theme in dark mode (layouts use fixed cream/red colours). -->
 </resources>

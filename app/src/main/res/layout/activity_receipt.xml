@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/hofra_cream" android:fitsSystemWindows="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/receipt_title"
+            android:textAppearance="@style/Hofra.Title" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card" android:orientation="vertical" android:padding="18dp">
+            <TextView android:id="@+id/receipt_number" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/hofra_red" android:textSize="20sp" android:textStyle="bold" android:fontFamily="monospace" />
+            <TextView android:id="@+id/receipt_body" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:lineSpacingExtra="4dp" android:textColor="@color/hofra_ink" />
+        </LinearLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/share_button" style="@style/Hofra.Button.Outline"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/receipt_share" />
+    </LinearLayout>
+</ScrollView>

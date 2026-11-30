@@ -31,11 +31,16 @@ import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.Priority;
 import com.google.android.gms.tasks.CancellationTokenSource;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.hofra.app.R;
+import com.hofra.app.ai.PotholeDetector;
+import com.hofra.app.ai.PotholeVerdict;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.UUID;
 
 /** US-01 "Report a pothole": take a photo, GPS is added automatically, optional note, submit. */
@@ -50,19 +55,24 @@ public class ReportActivity extends AppCompatActivity {
     private EditText noteInput;
     private Button submitButton;
     private ProgressBar progress;
+    private TextView aiText;
 
     private File photoFile;
     private boolean photoTaken;
     private Location location;
     private FusedLocationProviderClient fused;
     private CancellationTokenSource locationCancel;
+    private PotholeVerdict verdict;            // on-device AI result for the current photo
+    private final ExecutorService ai = Executors.newSingleThreadExecutor();
 
     private final ActivityResultLauncher<Uri> takePicture =
             registerForActivityResult(new ActivityResultContracts.TakePicture(), ok -> {
                 if (ok && photoFile != null && photoFile.length() > 0) {
                     photoTaken = true;
+                    verdict = null;
                     showPreview();
                     requestLocation();
+                    runAiCheck();
                 } else {
                     toast(R.string.report_photo_cancelled);
                 }
@@ -87,6 +97,8 @@ public class ReportActivity extends AppCompatActivity {
         noteInput = findViewById(R.id.note_input);
         submitButton = findViewById(R.id.submit_button);
         progress = findViewById(R.id.progress);
+        aiText = findViewById(R.id.ai_text);
+        com.hofra.app.core.ui.Reveal.enter(this, findViewById(R.id.report_root));
         fused = LocationServices.getFusedLocationProviderClient(this);
 
         findViewById(R.id.take_photo_button).setOnClickListener(v -> takePhoto());
@@ -122,7 +134,28 @@ public class ReportActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         if (locationCancel != null) locationCancel.cancel();
+        ai.shutdown();
         super.onDestroy();
+    }
+
+    /** US-12: runs the YOLOv8n pothole model on the phone while the GPS position is being found. */
+    private void runAiCheck() {
+        File f = photoFile;
+        aiText.setText(R.string.ai_checking);
+        ai.execute(() -> {
+            try {
+                PotholeVerdict v = PotholeDetector.get(this).analyse(f.getAbsolutePath());
+                runOnUiThread(() -> {
+                    if (f != photoFile) return;
+                    verdict = v;
+                    aiText.setText(v.isPothole()
+                            ? getString(R.string.ai_pothole_found, Math.round(v.confidence * 100), v.severity().name())
+                            : getString(R.string.ai_no_pothole));
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> aiText.setText(R.string.ai_failed));
+            }
+        });
     }
 
     private void takePhoto() {
@@ -191,9 +224,25 @@ public class ReportActivity extends AppCompatActivity {
 
     private void submit() {
         if (!photoTaken || location == null) return;
+        if (verdict != null && !verdict.isPothole()) {
+            new MaterialAlertDialogBuilder(this).setTitle(R.string.ai_no_pothole_title)
+                    .setMessage(R.string.ai_no_pothole_message)
+                    .setNegativeButton(R.string.ai_retake, (d, w) -> takePhoto())
+                    .setPositiveButton(R.string.ai_send_anyway, (d, w) -> enqueue())
+                    .show();
+            return;
+        }
+        enqueue();
+    }
+
+    private void enqueue() {
+        String uid = com.hofra.app.core.Session.uid();
+        if (uid == null) { finish(); return; }
         ReportDraft draft = ReportDraft.create(photoFile.getAbsolutePath(),
                 location.getLatitude(), location.getLongitude(), location.getAccuracy(),
-                noteInput.getText().toString(), CitizenId.get(this));
+                noteInput.getText().toString(), uid,
+                verdict == null ? -1f : verdict.confidence,
+                verdict == null || !verdict.isPothole() ? null : verdict.severity().name());
         try {
             new OfflineReportQueue(this).add(draft);
         } catch (IOException e) {

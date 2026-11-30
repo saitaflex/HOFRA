@@ -33,14 +33,15 @@ public class HofraMessagingService extends FirebaseMessagingService {
         }
     }
 
-    // Saves the phone's token so the backend knows where to send notifications.
-    // For now there is a single owner document: users/owner
+    // Saves the phone's token on the signed-in user's profile so the backend knows where to send pushes.
     public static void saveToken(String token) {
+        String uid = com.hofra.app.core.Session.uid();
+        if (uid == null) return; // saved again after login (MainActivity)
         Map<String, Object> data = new HashMap<>();
         data.put("fcmToken", token);
         FirebaseFirestore.getInstance()
                 .collection("users")
-                .document("owner")
+                .document(uid)
                 .set(data, SetOptions.merge())
                 .addOnSuccessListener(unused -> Log.d(TAG, "Token saved to Firestore"))
                 .addOnFailureListener(e -> Log.w(TAG, "Could not save token", e));

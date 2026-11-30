@@ -1,39 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/hofra_cream"
-    android:fitsSystemWindows="true"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="24dp"
-    tools:context=".MainActivity">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/app_name"
-        android:textColor="@color/hofra_red"
-        android:textSize="44sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="@string/home_tagline"
-        android:textColor="@color/hofra_ink" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/report_button"
-        android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="40dp"
-        android:backgroundTint="@color/hofra_red"
-        android:text="@string/home_report_button"
-        android:textSize="18sp" />
-
-</LinearLayout>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/main" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:background="@color/hofra_cream" android:fitsSystemWindows="true">
+    <LinearLayout android:id="@+id/hero" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="@drawable/bg_hero" android:gravity="center" android:orientation="vertical"
+        android:padding="28dp" android:visibility="invisible">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/app_name"
+            android:textColor="@color/hofra_cream" android:textSize="64sp" android:textStyle="bold" android:letterSpacing="-0.02" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:text="@string/home_tagline" android:textColor="@color/hofra_cream" android:textSize="17sp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18dp"
+            android:gravity="center" android:text="@string/welcome_pitch" android:textColor="#DDFBF0E3" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/actions" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="bottom" android:orientation="vertical" android:padding="24dp" android:visibility="invisible">
+        <com.google.android.material.button.MaterialButton android:id="@+id/sign_up_button" style="@style/Hofra.Button.Light"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/auth_create_account" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/login_button" style="@style/Hofra.Button.Outline.Light"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/auth_login" />
+    </LinearLayout>
+</FrameLayout>

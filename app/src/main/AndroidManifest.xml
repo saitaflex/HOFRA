@@ -19,14 +19,15 @@
     </queries>
 
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Hofra">
+        android:theme="@style/Theme.Hofra"
+        android:usesCleartextTraffic="false">
 
         <activity
             android:name=".MainActivity"
@@ -38,10 +39,22 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".auth.SignUpActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".auth.LoginActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".home.HomeActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ticket.TicketListActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ticket.TicketDetailActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".payment.PaymentActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".payment.ReceiptActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".payment.PendingPaymentsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".chat.ChatActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".map.MapActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".notify.NotificationsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".admin.AdminActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".report.ReportActivity"
             android:exported="false"
-            android:parentActivityName=".MainActivity"
             android:windowSoftInputMode="adjustResize" />
 
         <provider

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/hofra_cream" android:fitsSystemWindows="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/hello_text" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textAppearance="@style/Hofra.Title" />
+                <TextView android:id="@+id/role_text" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:background="@drawable/bg_chip" android:backgroundTint="@color/hofra_ink" android:textColor="@color/hofra_cream"
+                    android:paddingHorizontal="12dp" android:paddingVertical="4dp" android:textStyle="bold" />
+            </LinearLayout>
+            <FrameLayout android:id="@+id/notif_button" android:layout_width="48dp" android:layout_height="48dp"
+                android:contentDescription="@string/notifications" android:background="?attr/selectableItemBackgroundBorderless">
+                <ImageView android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center"
+                    android:src="@drawable/ic_bell" android:importantForAccessibility="no" />
+                <TextView android:id="@+id/notif_badge" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_gravity="top|end" android:background="@drawable/bg_chip" android:backgroundTint="@color/hofra_red"
+                    android:minWidth="20dp" android:gravity="center" android:paddingHorizontal="5dp" android:textColor="@color/white"
+                    android:textSize="11sp" android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/tiles" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="20dp" android:orientation="vertical" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/logout_button" style="@style/Hofra.Button.Text"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp" android:text="@string/logout" />
+    </LinearLayout>
+</ScrollView>

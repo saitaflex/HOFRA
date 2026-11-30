@@ -6,4 +6,13 @@
     <color name="hofra_red">#FFD4161D</color>
     <color name="hofra_cream">#FFFBF0E3</color>
     <color name="hofra_ink">#FF0F0F0F</color>
+    <color name="hofra_sand">#FFEADFD1</color>
+    <color name="hofra_line">#FFE3D6C6</color>
+    <color name="hofra_muted">#FF6B6259</color>
+    <!-- Ticket statuses -->
+    <color name="status_pending">#FFB26A00</color>
+    <color name="status_approved">#FF1565C0</color>
+    <color name="status_rejected">#FF6B6259</color>
+    <color name="status_in_repair">#FF6A1B9A</color>
+    <color name="status_fixed">#FF2E7D32</color>
 </resources>

@@ -25,6 +25,14 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".InboxActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ReportDetailActivity"
+            android:exported="false" />
+
         <service
             android:name=".HofraMessagingService"
             android:exported="false">

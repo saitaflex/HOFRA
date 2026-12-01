@@ -27,6 +27,10 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        // Tapping a "new report" notification launches this activity with the
+        // FCM data extras. Open the report right away instead of the home screen.
+        openReportIfRequested(getIntent());
+
         HofraMessagingService.createChannel(this);
 
         if (Build.VERSION.SDK_INT >= 33
@@ -45,5 +49,25 @@ public class MainActivity extends AppCompatActivity {
                 Log.w("HofraFCM", "Could not get FCM token", task.getException());
             }
         });
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        openReportIfRequested(intent);
+    }
+
+    private void openReportIfRequested(Intent intent) {
+        if (intent == null) {
+            return;
+        }
+        String reportId = intent.getStringExtra("reportId");
+        if (reportId == null || reportId.trim().isEmpty()) {
+            return;
+        }
+        Intent detail = new Intent(this, ReportDetailActivity.class);
+        detail.putExtra(ReportDetailActivity.EXTRA_REPORT_ID, reportId);
+        startActivity(detail);
     }
 }

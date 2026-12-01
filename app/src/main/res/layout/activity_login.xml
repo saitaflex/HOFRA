@@ -25,6 +25,9 @@
             android:layout_gravity="center_horizontal" android:layout_marginTop="12dp" android:visibility="gone" />
         <TextView android:id="@+id/status_text" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="12dp" android:textColor="@color/hofra_ink" />
+        <TextView android:id="@+id/forgot_password" android:layout_width="wrap_content" android:layout_height="48dp"
+            android:layout_gravity="center_horizontal" android:gravity="center" android:text="@string/auth_forgot_password"
+            android:textColor="@color/hofra_red" android:textStyle="bold" />
         <TextView android:id="@+id/to_sign_up" android:layout_width="wrap_content" android:layout_height="48dp"
             android:layout_gravity="center_horizontal" android:gravity="center" android:text="@string/auth_no_account"
             android:textColor="@color/hofra_red" android:textStyle="bold" />

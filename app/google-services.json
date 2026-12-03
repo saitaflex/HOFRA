@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "742594365588",
+    "project_id": "hofra-7063d",
+    "storage_bucket": "hofra-7063d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:742594365588:android:042016c07fa773d8a70c81",
+        "android_client_info": {
+          "package_name": "com.hofra.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDK6ueQzNUbUNh63-Eh-G-52AYvkQaKa4M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

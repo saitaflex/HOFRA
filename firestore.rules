@@ -51,17 +51,18 @@ service cloud.firestore {
         || (role('OWNER') && resource.data.ownerId == request.auth.uid
             && onlyChanges(['status', 'rejectReason', 'cost', 'fundedAmount', 'updatedAt'])
             && request.resource.data.status in ['PENDING', 'APPROVED', 'REJECTED', 'IN_REPAIR', 'FIXED']
-            && (request.resource.data.status != 'FIXED' || resource.data.repairConfirmed == true))
+            && (request.resource.data.status != 'FIXED' || resource.data.get('repairConfirmed', false) == true))
         // A construction worker of that owner: start the repair, then send the AI-checked photo.
         || (role('WORKER') && me().ownerId == resource.data.ownerId
             && onlyChanges(['status', 'workerId', 'repairPhotoId', 'repairConfirmed', 'flagged', 'updatedAt'])
-            && (resource.data.workerId == null || resource.data.workerId == request.auth.uid))
+            && resource.data.get('workerId', null) in [null, request.auth.uid])
         // Funding grows when a share is paid (sandbox payments or owner-confirmed cash).
         || (onlyChanges(['fundedAmount'])
             && request.resource.data.fundedAmount > resource.data.fundedAmount
             && request.resource.data.fundedAmount <= resource.data.cost + 0.001)
         // Administrator moderation.
-        || (role('ADMIN') && onlyChanges(['status', 'rejectReason', 'flagged', 'repairConfirmed']))
+        || (role('ADMIN') && onlyChanges(['status', 'rejectReason', 'flagged', 'repairConfirmed'])
+            && (request.resource.data.get('repairConfirmed', false) != true || resource.data.get('repairPhotoId', null) != null))
       );
       allow delete: if false;
 
@@ -96,7 +97,7 @@ service cloud.firestore {
 
     // ---------- shares & payments ----------
     match /shares/{id} {
-      allow read: if active() && (resource.data.citizenId == request.auth.uid
+      allow read: if active() && (resource == null || resource.data.citizenId == request.auth.uid
                                   || resource.data.ownerId == request.auth.uid || role('ADMIN'));
       // Created by the ticket owner when they set the cost.
       allow create: if role('OWNER') && request.resource.data.ownerId == request.auth.uid

@@ -193,7 +193,8 @@ public class TicketDetailActivity extends BaseActivity {
             }
         }
         if (role == Role.ADMIN && t.flagged) {
-            action(R.string.action_admin_approve_repair, true, v -> run(repo.clearFlag(t), R.string.done_saved));
+            action(t.repairPhotoId != null ? R.string.action_admin_approve_repair : R.string.action_admin_keep_report,
+                    true, v -> run(repo.clearFlag(t), R.string.done_saved));
             action(R.string.action_admin_remove, false, v -> askText(R.string.action_admin_remove, R.string.reason_hint,
                     txt -> run(repo.deleteTicketContent(t, txt), R.string.done_saved)));
         }

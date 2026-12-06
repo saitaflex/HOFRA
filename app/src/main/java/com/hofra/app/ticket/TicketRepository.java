@@ -203,10 +203,19 @@ public final class TicketRepository {
         return b.commit();
     }
 
+    /**
+     * Admin clears an AI flag. A flagged repair photo becomes a confirmed repair; a flagged report
+     * photo is only kept (it must never count as a repair, or the owner could close an unrepaired pothole).
+     */
     public Task<Void> clearFlag(Ticket t) {
         WriteBatch b = db.batch();
-        b.update(ticket(t.id), Fs.FLAGGED, false, Fs.REPAIR_CONFIRMED, true);
-        logModeration(b, "APPROVE_REPAIR", t.id, "Checked by administrator");
+        if (t.repairPhotoId != null) {
+            b.update(ticket(t.id), Fs.FLAGGED, false, Fs.REPAIR_CONFIRMED, true);
+            logModeration(b, "APPROVE_REPAIR", t.id, "Repair photo checked by administrator");
+        } else {
+            b.update(ticket(t.id), Fs.FLAGGED, false);
+            logModeration(b, "KEEP_REPORT", t.id, "Report photo checked by administrator");
+        }
         return b.commit();
     }
 

@@ -45,6 +45,8 @@ android {
         }
     }
 
+    // Device tests normally run on debug; -PtestBuildType=release runs them on the signed build.
+    testBuildType = (project.findProperty("testBuildType") as String?) ?: "debug"
     buildTypes {
         release {
             optimization {

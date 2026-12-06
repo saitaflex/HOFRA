@@ -131,6 +131,7 @@
     <string name="action_receipt">View my receipt</string>
     <string name="action_start_repair">Start the repair</string>
     <string name="action_repair_done">Mark the repair as done (photo)</string>
+    <string name="action_admin_keep_report">Keep the report (photo is fine)</string>
     <string name="action_admin_approve_repair">Accept the repair (checked by admin)</string>
     <string name="action_admin_remove">Remove this content</string>
     <string name="action_chat">Problem chat</string>

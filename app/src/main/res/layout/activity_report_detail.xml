@@ -45,6 +45,43 @@
             android:layout_marginTop="8dp"
             android:textSize="12sp" />
 
+        <!-- US-03: shows the decision (and reject reason) once the report is decided -->
+        <TextView
+            android:id="@+id/tvDecision"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <!-- US-03: only visible while the report is pending -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnApprove"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="Approve"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btnReject"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="Reject"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
     </LinearLayout>
 
 </ScrollView>

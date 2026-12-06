@@ -53,7 +53,12 @@ public class MapActivity extends BaseActivity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (!requireSession()) return;
-        Configuration.getInstance().setUserAgentValue(BuildConfig.APPLICATION_ID + "/" + BuildConfig.VERSION_NAME);
+        // Tell osmdroid where to cache tiles; otherwise it scans every storage volume on the UI thread (freeze).
+        org.osmdroid.config.IConfigurationProvider cfg = Configuration.getInstance();
+        cfg.setUserAgentValue(BuildConfig.APPLICATION_ID + "/" + BuildConfig.VERSION_NAME);
+        java.io.File base = new java.io.File(getCacheDir(), "osmdroid");
+        cfg.setOsmdroidBasePath(base);
+        cfg.setOsmdroidTileCache(new java.io.File(base, "tiles"));
         setContentView(R.layout.activity_map);
         mode = getIntent().getIntExtra(EXTRA_MODE, MODE_CITIZEN);
         ((TextView) findViewById(R.id.title_text)).setText(mode == MODE_WORKER ? R.string.tile_repair_map : R.string.tile_map);
@@ -86,6 +91,8 @@ public class MapActivity extends BaseActivity {
                 meMarker = new Marker(map);
                 meMarker.setTitle(getString(R.string.you_are_here));
                 meMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
+                meMarker.setIcon(androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_me_dot));
+                meMarker.setInfoWindow(null);
             }
             meMarker.setPosition(here);
             if (!map.getOverlays().contains(meMarker)) map.getOverlays().add(meMarker);

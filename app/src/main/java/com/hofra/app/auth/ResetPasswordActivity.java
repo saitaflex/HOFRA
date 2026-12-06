@@ -27,6 +27,7 @@ public class ResetPasswordActivity extends BaseActivity {
     private final AuthRepository repo = new AuthRepository();
     private String verificationId, e164;
     private PhoneAuthProvider.ForceResendingToken resendToken;
+    private PhoneAuthCredential autoCredential;   // set when Android reads the SMS by itself
 
     @Override
     protected void onCreate(Bundle b) {
@@ -77,7 +78,11 @@ public class ResetPasswordActivity extends BaseActivity {
 
             @Override
             public void onAutoVerified(PhoneAuthCredential c) {
-                doReset(c);
+                // Android read the SMS itself: keep it and let the user type the new password.
+                autoCredential = c;
+                busy(false, R.string.auth_phone_verified);
+                Reveal.show(codePanel);
+                password.requestFocus();
             }
 
             @Override
@@ -89,7 +94,8 @@ public class ResetPasswordActivity extends BaseActivity {
 
     private void resetPassword() {
         String c = code.getText().toString().trim();
-        if (verificationId == null || !Validators.isValidSmsCode(c)) {
+        boolean useAuto = autoCredential != null && c.isEmpty();
+        if (!useAuto && (verificationId == null || !Validators.isValidSmsCode(c))) {
             code.setError(getString(R.string.err_code));
             return;
         }
@@ -102,15 +108,10 @@ public class ResetPasswordActivity extends BaseActivity {
             confirm.setError(getString(R.string.err_confirm));
             return;
         }
-        doReset(AuthRepository.credentialFromCode(verificationId, c));
+        doReset(useAuto ? autoCredential : AuthRepository.credentialFromCode(verificationId, c), p);
     }
 
-    private void doReset(PhoneAuthCredential credential) {
-        String p = password.getText().toString();
-        if (!Validators.isStrongPassword(p)) {
-            password.setError(getString(R.string.err_password));
-            return;
-        }
+    private void doReset(PhoneAuthCredential credential, String p) {
         busy(true, R.string.auth_resetting);
         repo.resetPassword(credential, p).addOnCompleteListener(this, task -> {
             if (task.isSuccessful()) {
@@ -120,7 +121,9 @@ public class ResetPasswordActivity extends BaseActivity {
                 startActivity(intent);
                 finish();
             } else {
-                busy(false, R.string.auth_wrong_code);
+                Exception e = task.getException();
+                boolean noAccount = e != null && AuthRepository.NO_ACCOUNT.equals(e.getMessage());
+                busy(false, noAccount ? R.string.auth_reset_no_account : R.string.auth_wrong_code);
             }
         });
     }

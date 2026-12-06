@@ -22,6 +22,10 @@ import com.hofra.app.R;
 import com.hofra.app.core.Fs;
 import com.hofra.app.core.Session;
 import com.hofra.app.core.ui.BaseActivity;
+import com.hofra.app.nearby.DistanceFormatter;
+import com.hofra.app.nearby.NearbyTicket;
+import com.hofra.app.nearby.NearbyTicketFilter;
+import com.hofra.app.nearby.TicketRecord;
 import com.hofra.app.report.TicketStatus;
 import com.hofra.app.ticket.Ticket;
 import com.hofra.app.ticket.TicketDetailActivity;
@@ -47,7 +51,9 @@ public class MapActivity extends BaseActivity {
     private ListenerRegistration listener;
     private Drawable pinIcon;
     private Marker meMarker;
-    private boolean countShown;
+    private boolean countShown, nearCountShown;
+    private GeoPoint here;                                   // last known position of the user
+    private com.google.firebase.firestore.QuerySnapshot lastSnap;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -86,7 +92,7 @@ public class MapActivity extends BaseActivity {
                 != PackageManager.PERMISSION_GRANTED) return;
         LocationServices.getFusedLocationProviderClient(this).getLastLocation().addOnSuccessListener(this, loc -> {
             if (loc == null) return;
-            GeoPoint here = new GeoPoint(loc.getLatitude(), loc.getLongitude());
+            here = new GeoPoint(loc.getLatitude(), loc.getLongitude());
             if (meMarker == null) {
                 meMarker = new Marker(map);
                 meMarker.setTitle(getString(R.string.you_are_here));
@@ -96,7 +102,8 @@ public class MapActivity extends BaseActivity {
             }
             meMarker.setPosition(here);
             if (!map.getOverlays().contains(meMarker)) map.getOverlays().add(meMarker);
-            map.getController().animateTo(here, 16.0, 600L);
+            map.getController().animateTo(here, mode == MODE_CITIZEN ? 14.0 : 16.0, 600L);
+            if (lastSnap != null) render(lastSnap);           // now we can keep only potholes near the user
         });
     }
 
@@ -109,30 +116,55 @@ public class MapActivity extends BaseActivity {
                 : FirebaseFirestore.getInstance().collection(Fs.TICKETS).limit(500);
         listener = q.addSnapshotListener(this, (snap, e) -> {
             if (snap == null) return;
-            map.getOverlays().clear();
-            if (meMarker != null) map.getOverlays().add(meMarker);
-            int[] count = {0};
-            snap.forEach(d -> {
-                Ticket t = Ticket.from(d);
-                if (!visible(t)) return;
-                Marker m = new Marker(map);
-                m.setPosition(new GeoPoint(t.latitude, t.longitude));
-                m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
-                m.setIcon(pinIcon);
-                count[0]++;
-                m.setTitle(getString(com.hofra.app.ticket.StatusUi.label(t.status)));
-                m.setSnippet(getString(R.string.ticket_title, t.reportCount));
-                m.setOnMarkerClickListener((mk, mv) -> {
-                    startActivity(new Intent(this, TicketDetailActivity.class).putExtra(TicketDetailActivity.EXTRA_ID, t.id));
-                    return true;
-                });
-                map.getOverlays().add(m);
-            });
-            map.invalidate();
-            if (!countShown) { countShown = true; toast(getString(R.string.map_count, count[0])); }
+            lastSnap = snap;
+            render(snap);
         });
     }
 
+    /** Draws the pins. Citizens see open potholes within 5 km of them (US-14), nearest first. */
+    private void render(com.google.firebase.firestore.QuerySnapshot snap) {
+        map.getOverlays().clear();
+        if (meMarker != null) map.getOverlays().add(meMarker);
+        java.util.Map<String, Ticket> byId = new java.util.HashMap<>();
+        java.util.List<TicketRecord> records = new java.util.ArrayList<>();
+        snap.forEach(d -> {
+            Ticket t = Ticket.from(d);
+            if (!visible(t)) return;
+            byId.put(t.id, t);
+            records.add(new TicketRecord(t.id, t.latitude, t.longitude, t.status.name()));
+        });
+        boolean nearMe = mode == MODE_CITIZEN && here != null;
+        java.util.List<NearbyTicket> shown = nearMe
+                ? NearbyTicketFilter.filterAndSort(records, here.getLatitude(), here.getLongitude())
+                : null;
+        int count = 0;
+        if (shown != null) {
+            for (NearbyTicket n : shown) { addPin(byId.get(n.id), DistanceFormatter.format(n.distanceMeters)); count++; }
+        } else {
+            for (Ticket t : byId.values()) { addPin(t, null); count++; }
+        }
+        map.invalidate();
+        // One count message, plus one more the first time the 5 km filter applies.
+        if (!countShown || (nearMe && !nearCountShown)) {
+            countShown = true;
+            nearCountShown = nearMe;
+            toast(nearMe ? getString(R.string.map_count_near, count) : getString(R.string.map_count, count));
+        }
+    }
+
+    private void addPin(Ticket t, String distance) {
+        Marker m = new Marker(map);
+        m.setPosition(new GeoPoint(t.latitude, t.longitude));
+        m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+        m.setIcon(pinIcon);
+        m.setTitle(getString(com.hofra.app.ticket.StatusUi.label(t.status)));
+        m.setSnippet(distance == null ? getString(R.string.ticket_title, t.reportCount) : distance);
+        m.setOnMarkerClickListener((mk, mv) -> {
+            startActivity(new Intent(this, TicketDetailActivity.class).putExtra(TicketDetailActivity.EXTRA_ID, t.id));
+            return true;
+        });
+        map.getOverlays().add(m);
+    }
     private boolean visible(Ticket t) {
         if (mode == MODE_WORKER) {
             return (t.status == TicketStatus.APPROVED && t.isFullyFunded())

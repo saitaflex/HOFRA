@@ -126,7 +126,9 @@ public class TicketDetailActivity extends BaseActivity {
         if (t.severity != null) sb.append('\n').append(getString(R.string.ticket_severity, t.severity));
         if (t.status == TicketStatus.REJECTED && t.rejectReason != null)
             sb.append('\n').append(getString(R.string.ticket_reject_reason, t.rejectReason));
-        if (t.flagged) sb.append('\n').append(getString(R.string.ticket_flagged));
+        // Only the people who act on a flag see it (citizens would just be confused).
+        Role me = com.hofra.app.core.Session.profile().role;
+        if (t.flagged && me != Role.CITIZEN) sb.append('\n').append(getString(R.string.ticket_flagged));
         info.setText(sb);
         PhotoLoader.into(t.firstPhotoId, photo);
 

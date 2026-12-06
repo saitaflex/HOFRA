@@ -54,6 +54,8 @@
     <string name="auth_new_password">New password (8+ characters, letters and digits)</string>
     <string name="auth_reset_button">Reset password</string>
     <string name="auth_resetting">Resetting your password…</string>
+    <string name="auth_phone_verified">Phone verified. Type your new password.</string>
+    <string name="auth_reset_no_account">No HOFRA account uses this number. Create an account instead.</string>
     <string name="auth_reset_success">Password reset successfully. Please log in with your new password.</string>
     <string name="auth_login_failed">Phone number or password is incorrect.</string>
     <string name="auth_suspended">This account is suspended. Contact the HOFRA team.</string>
@@ -204,6 +206,7 @@
     <string name="logo_desc">HOFRA, snap it, approve it, fix it, split it</string>
     <string name="you_are_here">You are here</string>
     <string name="map_count">%1$d open pothole(s) on the map</string>
+    <string name="map_count_near">%1$d open pothole(s) within 5 km of you</string>
     <string name="edit_name">Your name</string>
     <string name="save">Save</string>
     <string name="offline_retrying">No connection. Retrying…</string>

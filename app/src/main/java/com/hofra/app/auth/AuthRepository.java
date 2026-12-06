@@ -71,11 +71,7 @@ public final class AuthRepository {
                 .onSuccessTask(r -> {
                     FirebaseUser u = r.getUser();
                     if (u == null) throw new IllegalStateException("No user");
-                    boolean hasPassword = false;
-                    for (com.google.firebase.auth.UserInfo info : u.getProviderData()) {
-                        if (EmailAuthProvider.PROVIDER_ID.equals(info.getProviderId())) hasPassword = true;
-                    }
-                    if (hasPassword) throw new IllegalStateException("ACCOUNT_EXISTS");
+                    if (hasPassword(u)) throw new IllegalStateException("ACCOUNT_EXISTS");
                     return u.linkWithCredential(passwordCredential);
                 })
                 .onSuccessTask(r -> {
@@ -99,6 +95,28 @@ public final class AuthRepository {
     /** Password reset reuses the SMS check: verify the phone again, then set a new password. */
     public Task<Void> resetPassword(PhoneAuthCredential phoneCredential, String newPassword) {
         return auth.signInWithCredential(phoneCredential)
-                .onSuccessTask(r -> r.getUser().updatePassword(newPassword));
+                .continueWithTask(t -> {
+                    if (!t.isSuccessful()) throw t.getException();   // wrong or expired code
+                    FirebaseUser u = t.getResult().getUser();
+                    if (u == null) throw new IllegalStateException("No user");
+                    if (!hasPassword(u)) {
+                        // Unknown number: the SMS sign-in just created an empty account. Remove it.
+                        return u.delete().continueWithTask(d -> {
+                            auth.signOut();
+                            return Tasks.forException(new IllegalStateException(NO_ACCOUNT));
+                        });
+                    }
+                    return u.updatePassword(newPassword);
+                })
+                .addOnCompleteListener(t -> auth.signOut());   // log in again with the new password
+    }
+
+    public static final String NO_ACCOUNT = "NO_ACCOUNT";
+
+    private static boolean hasPassword(FirebaseUser u) {
+        for (com.google.firebase.auth.UserInfo info : u.getProviderData()) {
+            if (EmailAuthProvider.PROVIDER_ID.equals(info.getProviderId())) return true;
+        }
+        return false;
     }
 }

@@ -42,7 +42,7 @@ public class LoginActivity extends BaseActivity {
             Intent intent = new Intent(this, ResetPasswordActivity.class);
             String p = phone.getText().toString().trim();
             if (!p.isEmpty()) {
-                intent.putExtra("extra_phone", p);
+                intent.putExtra(ResetPasswordActivity.EXTRA_PHONE, p);
             }
             Reveal.start(this, intent, v);
         });

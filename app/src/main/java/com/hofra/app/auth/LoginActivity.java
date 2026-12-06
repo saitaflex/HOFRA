@@ -37,6 +37,15 @@ public class LoginActivity extends BaseActivity {
             Reveal.start(this, new Intent(this, SignUpActivity.class), v);
             finish();
         });
+        // Forgot password
+        findViewById(R.id.forgot_password).setOnClickListener(v -> {
+            Intent intent = new Intent(this, ResetPasswordActivity.class);
+            String p = phone.getText().toString().trim();
+            if (!p.isEmpty()) {
+                intent.putExtra("extra_phone", p);
+            }
+            Reveal.start(this, intent, v);
+        });
     }
 
     private void login() {

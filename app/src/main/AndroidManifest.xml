@@ -41,6 +41,7 @@
 
         <activity android:name=".auth.SignUpActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".auth.LoginActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".auth.ResetPasswordActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".home.HomeActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ticket.TicketListActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ticket.TicketDetailActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />

@@ -74,4 +74,21 @@ public class PotholeVerdictThresholdsTest {
     public void threeSmallPotholesStayMedium() {
         assertEquals(PotholeVerdict.Severity.MEDIUM, new PotholeVerdict(0.5f, 0.01f, 3).severity());
     }
+
+    // --- Boundary and extreme value tests ---
+
+    @Test
+    public void scoreOfZeroIsNotAPothole() {
+        assertFalse(new PotholeVerdict(0.0f, 0.0f, 0).isPothole());
+    }
+
+    @Test
+    public void scoreOfOneIsAPothole() {
+        assertTrue(new PotholeVerdict(1.0f, 0.05f, 1).isPothole());
+    }
+
+    @Test
+    public void areaAboveOneHundredPercentIsHighSeverity() {
+        assertEquals(PotholeVerdict.Severity.HIGH, new PotholeVerdict(0.9f, 1.5f, 1).severity());
+    }
 }

@@ -1,6 +1,7 @@
 const { initializeApp, cert } = require("firebase-admin/app");
 const { getFirestore } = require("firebase-admin/firestore");
 const { getMessaging } = require("firebase-admin/messaging");
+const { statusOf, shouldNotifyCitizen, buildCitizenMessage } = require("./decision");
 // Local file, never commit it (it must be listed in notifier/.gitignore).
 const serviceAccount = require("./serviceAccountKey.json");
 
@@ -14,11 +15,6 @@ let firstSnapshot = true;
 // Remembers the last known status of each report so we only notify
 // when a report moves from PENDING to APPROVED or REJECTED.
 const lastStatus = new Map();
-
-// Reports created before US-03 have no status field and count as PENDING.
-function statusOf(report) {
-  return report.status || "PENDING";
-}
 
 // SCRUM-30: tell the owner about a new report
 async function notifyOwnerOfNewReport(reportId, report) {
@@ -48,39 +44,17 @@ async function notifyOwnerOfNewReport(reportId, report) {
 }
 
 // SCRUM-35: tell the citizen about the owner's decision.
-// Assumes US-01 saves the citizen's FCM token on the report as "citizenFcmToken".
-// If your team uses another field name, change it here only.
+// The message itself is built in decision.js, where it is tested with synthetic data.
 async function notifyCitizenOfDecision(reportId, report) {
-  const token = report.citizenFcmToken;
+  const message = buildCitizenMessage(reportId, report);
 
-  if (!token) {
+  if (!message) {
     console.log("Report " + reportId + " has no citizenFcmToken, skipping");
     return;
   }
 
-  const status = statusOf(report);
-  let title;
-  let body;
-
-  if (status === "APPROVED") {
-    title = "Your report was approved";
-    body = "The owner approved your pothole report.";
-  } else {
-    const reason = report.rejectionReason
-      ? String(report.rejectionReason).slice(0, 150)
-      : "No reason given";
-    title = "Your report was rejected";
-    body = "Reason: " + reason;
-  }
-
-  await getMessaging().send({
-    token: token,
-    notification: { title: title, body: body },
-    data: { reportId: reportId, status: status },
-    android: { priority: "high" },
-  });
-
-  console.log("Citizen notified (" + status + ") for report " + reportId);
+  await getMessaging().send(message);
+  console.log("Citizen notified (" + message.data.status + ") for report " + reportId);
 }
 
 console.log("Hofra notifier starting...");
@@ -107,12 +81,10 @@ db.collection("reports").onSnapshot(
           lastStatus.set(reportId, statusOf(report));
           await notifyOwnerOfNewReport(reportId, report);
         } else if (change.type === "modified") {
-          const previous = lastStatus.get(reportId) || "PENDING";
-          const current = statusOf(report);
-          lastStatus.set(reportId, current);
+          const previous = lastStatus.get(reportId);
+          lastStatus.set(reportId, statusOf(report));
 
-          const decided = current === "APPROVED" || current === "REJECTED";
-          if (previous === "PENDING" && decided) {
+          if (shouldNotifyCitizen(previous, report)) {
             await notifyCitizenOfDecision(reportId, report);
           }
         } else if (change.type === "removed") {
